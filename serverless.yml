@@ -1,0 +1,66 @@
+service: x-bs2
+
+provider:
+    name: aws
+    region: sa-east-1
+    stage: prod
+    runtime: provided.al2
+    profile: x-deploy
+    httpApi: 
+      cors: true
+    environment:
+        APP_ENV: production
+        APP_URL: https://bs2-ops.tropicalhub.solutions
+        LOG_CHANNEL: stderr
+        SESSION_DRIVER: array
+        CACHE_STORE: array
+        AWS_LAMBDA: true
+        APP_DEBUG: true
+        QUEUE_CONNECTION: sqs
+        DB_HOST: db.tropicalhub
+        DB_PORT: 3306
+        AWS_ACCESS_KEY_ID:
+        AWS_SECRET_ACCESS_KEY:
+        ASSET_URL: 
+    iam:
+      role:
+        statements:
+          - Effect: 'Allow'
+            Action:
+              - 's3:*'
+            Resource:
+              - 'arn:aws:s3:::app-bs2/*'
+              - 'arn:aws:s3:::app-bs2'
+
+    vpc:
+      securityGroupIds:
+        - sg-039ddcefe7e783d41
+      subnetIds:
+        - subnet-0e033dfdbf4884008
+        - subnet-01494c2dcb4112e7c
+        - subnet-024fc0d9ed5853fb4
+
+package:
+    patterns:
+        - '!node_modules/**'
+        - '!public/storage'
+        - '!resources/assets/**'
+        - '!storage/**'
+        - '!tests/**'
+        - '!bootstrap/cache/config.php'
+        - "!.git/**"
+
+functions:
+
+    webHubspotApp:
+      handler: public/index.php
+      timeout: 15
+      layers:
+          - ${bref:layer.php-84-fpm}
+      events:
+          - httpApi:
+              path: /hubspot-app/{proxy+}
+              method: '*'
+
+plugins:
+  - ./vendor/bref/bref
