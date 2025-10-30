@@ -8,6 +8,7 @@ abstract class RouterService
 {
     public static function init(Router $router): void
     {
+        /** */
         $router->middleware('web')
             ->group(base_path('routes/web.php'));
 
